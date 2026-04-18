@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bia Moreira Dev | Caça-Palavras</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="seguranca.js"></script> <script src="script.js" defer></script> 
+
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; touch-action: none; }
+        .grid-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.1s;
+        }
+        .grid-cell.selected { background-color: #22c55e; color: white; }
+        .grid-cell.found { background-color: #16a34a; color: white; }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop { animation: pop 0.3s ease-out; }
+    </style>
+</head>
+<body class="bg-green-50 min-h-screen flex flex-col items-center">
+    <nav class="w-full bg-green-600 text-white shadow-2xl z-10">
+        <div class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-2xl font-black tracking-tighter uppercase">
+                Bia Moreira<span class="text-green-200">.Dev</span>
+            </div>
+            <ul class="flex flex-wrap justify-center gap-6 md:gap-10 text-lg md:text-xl font-bold">
+                <li><a href="qual-e-o-meu-nome.html" class="opacity-80 hover:opacity-100 transition-all">Qual é meu nome?</a></li>
+                <li><a href="qual-e-a-capital.html" class="opacity-80 hover:opacity-100 transition-all">Qual é a capital?</a></li>
+                <li><a href="index.html" class="opacity-80 hover:opacity-100 transition-all">Arrastar e soltar</a></li>
+                <li><a href="mais-atividades.html" class="opacity-80 hover:opacity-100 transition-all">Mais atividades</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 flex flex-col items-center p-4 w-full max-w-6xl">
+        <div class="w-full max-w-5xl bg-green-500 py-2 px-4 mb-4 border-b-4 border-green-700 rounded-lg">
+            <h2 class="text-white font-black text-lg uppercase tracking-tight">PORTAL DE ATIVIDADES - BIA MOREIRA - DEV</h2>
+        </div>
+
+        <header class="w-full max-w-4xl bg-white p-6 rounded-2xl shadow-lg mb-8 text-green-800 font-bold text-center text-xl md:text-2xl border-2 border-green-100">
+            Encontre as capitais dos países abaixo:
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full">
+            <div class="lg:col-span-4 flex flex-col gap-3">
+                <div id="word-list" class="space-y-2"></div>
+            </div>
+            <div class="lg:col-span-8 bg-white p-4 rounded-3xl shadow-xl border-4 border-green-200 relative">
+                <div id="game-grid" class="grid grid-cols-12 gap-1 border-2 border-green-100 bg-green-50 select-none"></div>
+            </div>
+        </div>
+
+        <div class="mt-12 mb-8">
+            <a href="mais-atividades.html" class="bg-green-500 hover:bg-green-600 text-white font-black py-4 px-10 rounded-2xl shadow-lg transition-all active:scale-95 text-xl uppercase tracking-widest border-b-4 border-green-700">
+                Voltar ao Menu ➔
+            </a>
+        </div>
+    </main>
+
+    <footer class="mb-8 text-green-600 font-bold opacity-50">
+        Bia Moreira Dev &copy; 2026
+    </footer>
+
+    <div id="success-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-10 max-w-sm w-full shadow-2xl text-center border-4 border-green-400">
+            <div class="text-7xl mb-4">🏆</div>
+            <h2 class="text-3xl font-black text-green-600 mb-2">Incrível!</h2>
+            <p class="text-gray-600 font-medium mb-8 text-lg">Você encontrou todas as capitais!</p>
+            <button onclick="location.reload()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-5 rounded-2xl shadow-lg text-xl">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        const wordsData = [
+            { country: "Rússia", capital: "MOSCOU" },
+            { country: "França", capital: "PARIS" },
+            { country: "Peru", capital: "LIMA" },
+            { country: "Colômbia", capital: "BOGOTA" },
+            { country: "Escócia", capital: "EDIMBURGO" },
+            { country: "Hungria", capital: "BUDAPESTE" },
+            { country: "Japão", capital: "TOQUIO" },
+            { country: "Brasil", capital: "BRASILIA" }
+        ];
+
+        const gridSize = 12;
+        let grid = [];
+        let isDragging = false;
+        let startCell = null;
+        let currentSelection = [];
+        let foundWords = 0;
+
+        const somAcerto = new Audio("acerto.mp3");
+        const somSucesso = new Audio("sucesso.MP3");
+
+        function initGame() {
+            createGrid();
+            placeWords();
+            fillEmptySpaces();
+            renderGrid();
+            renderWordList();
+            setupDragEvents();
+        }
+
+        function createGrid() {
+            grid = Array(gridSize).fill().map(() => Array(gridSize).fill(''));
+        }
+
+        function placeWords() {
+            wordsData.forEach(item => {
+                const word = item.capital;
+                let placed = false;
+                while (!placed) {
+                    const direction = Math.random() > 0.5 ? 'H' : 'V';
+                    const row = Math.floor(Math.random() * gridSize);
+                    const col = Math.floor(Math.random() * gridSize);
+                    if (canPlace(word, row, col, direction)) {
+                        for (let i = 0; i < word.length; i++) {
+                            if (direction === 'H') grid[row][col + i] = word[i];
+                            else grid[row + i][col] = word[i];
+                        }
+                        placed = true;
+                    }
+                }
+            });
+        }
+
+        function canPlace(word, row, col, direction) {
+            if (direction === 'H' && col + word.length > gridSize) return false;
+            if (direction === 'V' && row + word.length > gridSize) return false;
+            for (let i = 0; i < word.length; i++) {
+                const char = direction === 'H' ? grid[row][col + i] : grid[row + i][col];
+                if (char !== '' && char !== word[i]) return false;
+            }
+            return true;
+        }
+
+        function fillEmptySpaces() {
+            const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    if (grid[r][c] === '') {
+                        grid[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+                    }
+                }
+            }
+        }
+
+        function renderGrid() {
+            const gridEl = document.getElementById('game-grid');
+            gridEl.innerHTML = '';
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'grid-cell text-sm md:text-xl border border-green-100';
+                    cell.innerText = grid[r][c];
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    gridEl.appendChild(cell);
+                }
+            }
+        }
+
+        function renderWordList() {
+            const listEl = document.getElementById('word-list');
+            listEl.innerHTML = '';
+            wordsData.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "bg-cyan-50 border-2 border-cyan-200 p-3 rounded-xl flex justify-between items-center transition-all";
+                div.id = `word-${item.capital}`;
+                div.innerHTML = `
+                    <span class="text-cyan-800 font-bold">Capital da ${item.country}</span>
+                    <span class="hidden check-icon text-green-600 font-black">✓</span>
+                `;
+                listEl.appendChild(div);
+            });
+        }
+
+        function setupDragEvents() {
+            const gridEl = document.getElementById('game-grid');
+            const startSelection = (e) => {
+                const cell = e.target.closest('.grid-cell');
+                if (!cell || cell.classList.contains('found')) return;
+                isDragging = true;
+                startCell = { r: parseInt(cell.dataset.row), c: parseInt(cell.dataset.col) };
+                updateSelection(startCell);
+            };
+            const moveSelection = (e) => {
+                if (!isDragging) return;
+                let target;
+                if (e.type === 'touchmove') {
+                    const touch = e.touches[0];
+                    target = document.elementFromPoint(touch.clientX, touch.clientY);
+                } else {
+                    target = e.target;
+                }
+                const cell = target?.closest('.grid-cell');
+                if (!cell) return;
+                const currentCell = { r: parseInt(cell.dataset.row), c: parseInt(cell.dataset.col) };
+                updateSelection(currentCell);
+            };
+            const endSelection = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                checkSelection();
+                clearSelection();
+            };
+            gridEl.addEventListener('mousedown', startSelection);
+            window.addEventListener('mousemove', moveSelection);
+            window.addEventListener('mouseup', endSelection);
+            gridEl.addEventListener('touchstart', (e) => { e.preventDefault(); startSelection(e); });
+            gridEl.addEventListener('touchmove', (e) => { e.preventDefault(); moveSelection(e); });
+            gridEl.addEventListener('touchend', endSelection);
+        }
+
+        function updateSelection(current) {
+            clearSelection();
+            currentSelection = [];
+            if (current.r === startCell.r) {
+                const min = Math.min(startCell.c, current.c);
+                const max = Math.max(startCell.c, current.c);
+                for (let i = min; i <= max; i++) {
+                    const cell = document.querySelector(`.grid-cell[data-row="${current.r}"][data-col="${i}"]`);
+                    cell.classList.add('selected');
+                    currentSelection.push({ r: current.r, c: i, el: cell });
+                }
+            } else if (current.c === startCell.c) {
+                const min = Math.min(startCell.r, current.r);
+                const max = Math.max(startCell.r, current.r);
+                for (let i = min; i <= max; i++) {
+                    const cell = document.querySelector(`.grid-cell[data-row="${i}"][data-col="${current.c}"]`);
+                    cell.classList.add('selected');
+                    currentSelection.push({ r: i, c: current.c, el: cell });
+                }
+            }
+        }
+
+        function clearSelection() {
+            document.querySelectorAll('.grid-cell.selected').forEach(el => el.classList.remove('selected'));
+        }
+
+        function checkSelection() {
+            if (currentSelection.length === 0) return;
+            let word = currentSelection.map(s => grid[s.r][s.c]).join('');
+            let reversedWord = word.split('').reverse().join('');
+            const match = wordsData.find(w => (w.capital === word || w.capital === reversedWord) && 
+                !document.getElementById(`word-${w.capital}`).classList.contains('opacity-50'));
+            if (match) {
+                currentSelection.forEach(s => s.el.classList.add('found', 'animate-pop'));
+                const wordItem = document.getElementById(`word-${match.capital}`);
+                wordItem.classList.add('opacity-50', 'bg-green-100', 'border-green-300');
+                wordItem.querySelector('.check-icon').classList.remove('hidden');
+                foundWords++;
+                somAcerto.currentTime = 0;
+                somAcerto.play().catch(() => {});
+                if (foundWords === wordsData.length) {
+                    setTimeout(() => {
+                        somSucesso.play().catch(() => {});
+                        document.getElementById('success-modal').classList.remove('hidden');
+                    }, 500);
+                }
+            }
+        }
+
+        initGame();
+    </script>
+</body>
+</html>

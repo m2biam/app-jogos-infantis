@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bia Moreira Dev | Mais Atividades</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="seguranca.js"></script> <script src="script.js" defer></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .activity-card { transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .activity-card:hover { transform: translateY(-10px); }
+    </style>
+</head>
+<body class="bg-green-50 min-h-screen flex flex-col items-center pb-12">
+    <!-- Navegação -->
+    <nav class="w-full bg-green-600 text-white shadow-2xl mb-10">
+        <div class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-2xl font-black tracking-tighter uppercase">
+                Bia Moreira<span class="text-green-200">.Dev</span>
+            </div>
+            <ul class="flex flex-wrap justify-center gap-6 md:gap-10 text-lg md:text-xl font-bold">
+                <li><a href="qual-e-o-meu-nome.html" class="opacity-80 hover:opacity-100 transition-all">Qual é meu nome?</a></li>
+                <li><a href="qual-e-a-capital.html" class="opacity-80 hover:opacity-100 transition-all">Qual é a capital?</a></li>
+                <li><a href="index.html" class="opacity-80 hover:opacity-100 transition-all">Arrastar e soltar</a></li>
+                <li><a href="mais-atividades.html" class="border-b-4 border-white pb-1">Mais atividades</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="w-full max-w-5xl px-4">
+        <header class="w-full bg-green-500 p-8 rounded-3xl shadow-lg mb-12 text-white text-center">
+            <h1 class="text-3xl md:text-4xl font-black mb-2 uppercase tracking-tight">Menu de Atividades</h1>
+            <p class="text-green-100 font-medium text-lg">Escolha um desafio e divirta-se aprendendo!</p>
+        </header>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <a href="jogo-da-memoria.html" class="activity-card group bg-white p-8 rounded-[2.5rem] border-4 border-green-200 shadow-xl flex flex-col items-center text-center hover:border-green-500 hover:shadow-green-200/50">
+                <div class="w-24 h-24 bg-green-100 rounded-3xl flex items-center justify-center text-5xl mb-6 group-hover:scale-110 transition-transform">🧠</div>
+                <h3 class="text-green-700 font-black text-xl uppercase leading-tight mb-4">Jogo da Memória</h3>
+                <span class="mt-auto bg-green-500 text-white font-bold py-3 px-6 rounded-2xl shadow-md group-hover:bg-green-600 transition-colors">JOGAR</span>
+            </a>
+
+            <a href="caca-palavras.html" class="activity-card group bg-white p-8 rounded-[2.5rem] border-4 border-green-200 shadow-xl flex flex-col items-center text-center hover:border-green-500 hover:shadow-green-200/50">
+                <div class="w-24 h-24 bg-green-100 rounded-3xl flex items-center justify-center text-5xl mb-6 group-hover:scale-110 transition-transform">🔍</div>
+                <h3 class="text-green-700 font-black text-xl uppercase leading-tight mb-4">Caça-Palavras</h3>
+                <span class="mt-auto bg-green-500 text-white font-bold py-3 px-6 rounded-2xl shadow-md group-hover:bg-green-600 transition-colors">JOGAR</span>
+            </a>
+
+            <a href="relacionar-palavras.html" class="activity-card group bg-white p-8 rounded-[2.5rem] border-4 border-green-200 shadow-xl flex flex-col items-center text-center hover:border-green-500 hover:shadow-green-200/50">
+                <div class="w-24 h-24 bg-green-100 rounded-3xl flex items-center justify-center text-5xl mb-6 group-hover:scale-110 transition-transform">🔗</div>
+                <h3 class="text-green-700 font-black text-xl uppercase leading-tight mb-4">Relacionar Palavras</h3>
+                <span class="mt-auto bg-green-500 text-white font-bold py-3 px-6 rounded-2xl shadow-md group-hover:bg-green-600 transition-colors">JOGAR</span>
+            </a>
+
+            <a href="clique-no-nome.html" class="activity-card group bg-white p-8 rounded-[2.5rem] border-4 border-green-200 shadow-xl flex flex-col items-center text-center hover:border-green-500 hover:shadow-green-200/50">
+                <div class="w-24 h-24 bg-green-100 rounded-3xl flex items-center justify-center text-5xl mb-6 group-hover:scale-110 transition-transform">👆</div>
+                <h3 class="text-green-700 font-black text-xl uppercase leading-tight mb-4">Clique no Nome</h3>
+                <span class="mt-auto bg-green-500 text-white font-bold py-3 px-6 rounded-2xl shadow-md group-hover:bg-green-600 transition-colors">JOGAR</span>
+            </a>
+        </div>
+    </main>
+
+    <footer class="mt-16 text-green-600 font-bold opacity-50">
+        Bia Moreira Dev &copy; 2026
+    </footer>
+</body>
+</html>

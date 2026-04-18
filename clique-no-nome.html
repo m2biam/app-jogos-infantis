@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bia Moreira Dev | Clique no Nome</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="seguranca.js"></script> <script src="script.js" defer></script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .option-btn { 
+            transition: all 0.2s; 
+        }
+        .option-btn:hover { transform: scale(1.02); }
+        .option-btn.correct { background-color: #22c55e !important; color: white !important; border-color: #16a34a !important; }
+        .option-btn.wrong { background-color: #fef2f2 !important; border-color: #ef4444 !important; }
+        
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop { animation: pop 0.3s ease-out; }
+    </style>
+</head>
+<body class="bg-green-50 min-h-screen flex flex-col items-center pb-12">
+    <!-- Navegação -->
+    <nav class="w-full bg-green-600 text-white shadow-2xl mb-10">
+        <div class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-2xl font-black tracking-tighter uppercase">
+                Bia Moreira<span class="text-green-200">.Dev</span>
+            </div>
+            <ul class="flex flex-wrap justify-center gap-6 md:gap-10 text-lg md:text-xl font-bold">
+                <li><a href="qual-e-o-meu-nome.html" class="opacity-80 hover:opacity-100 transition-all">Qual é meu nome?</a></li>
+                <li><a href="qual-e-a-capital.html" class="opacity-80 hover:opacity-100 transition-all">Qual é a capital?</a></li>
+                <li><a href="index.html" class="opacity-80 hover:opacity-100 transition-all">Arrastar e soltar</a></li>
+                <li><a href="mais-atividades.html" class="opacity-80 hover:opacity-100 transition-all">Mais atividades</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="w-full max-w-4xl px-4">
+        <header class="w-full bg-green-500 p-6 rounded-2xl shadow-lg mb-8 text-white font-bold text-center text-xl md:text-2xl">
+            Clique no nome correto do animal!
+        </header>
+
+        <div class="bg-white rounded-3xl shadow-2xl p-8 border-2 border-green-100 flex flex-col md:flex-row items-center gap-10">
+            <div class="w-72 h-72 bg-green-100 rounded-2xl flex items-center justify-center border-4 border-dashed border-green-200 relative shrink-0">
+                <img id="animal-img" src="" class="w-full h-full object-contain p-4 drop-shadow-xl">
+                <div id="success-check" class="hidden absolute -top-4 -right-4 bg-green-500 text-white rounded-full p-2 shadow-lg animate-pop">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+            </div>
+
+            <div id="options-container" class="flex-1 w-full grid grid-cols-1 gap-4"></div>
+        </div>
+
+        <button id="next-btn" class="hidden mt-8 w-full bg-green-500 hover:bg-green-600 text-white font-black py-5 rounded-2xl shadow-lg transition-all active:scale-95 text-2xl uppercase tracking-widest">
+            Próximo Animal ➔
+        </button>
+    </main>
+
+    <footer class="mt-12 text-green-600 font-bold opacity-50">
+        Bia Moreira Dev &copy; 2026
+    </footer>
+
+    <div id="final-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-10 max-w-sm w-full shadow-2xl text-center border-4 border-green-400">
+            <div class="text-7xl mb-4">🌟</div>
+            <h2 class="text-3xl font-black text-green-600 mb-2">Incrível!</h2>
+            <p class="text-gray-600 font-medium mb-8 text-lg">Você identificou todos os animais!</p>
+            <button onclick="location.reload()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-5 rounded-2xl shadow-lg text-xl">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        const animals = [
+            { name: "ELEFANTE", img: "elefante.png", options: ["MACACO", "JABUTI", "ELEFANTE", "GIRAFA"] },
+            { name: "GIRAFA", img: "girafa.png", options: ["GIRAFA", "ZEBRA", "COELHO", "LEÃO"] },
+            { name: "MACACO", img: "macaco.png", options: ["GATO", "MACACO", "CACHORRO", "TIGRE"] },
+            { name: "LEÃO", img: "leao.png", options: ["LOBO", "GATO", "LEÃO", "URSO"] },
+            { name: "CACHORRO", img: "cachorro.png", options: ["PORCO", "CACHORRO", "GATO", "VACA"] }
+        ];
+
+        let currentAnimalIndex = 0;
+        let canClick = true;
+        const somAcerto = new Audio("acerto.mp3");
+        const somSucesso = new Audio("sucesso.MP3");
+
+        function initLevel() {
+            const animal = animals[currentAnimalIndex];
+            document.getElementById('animal-img').src = animal.img;
+            document.getElementById('success-check').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            canClick = true;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            animal.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn bg-green-50 border-2 border-green-200 p-5 rounded-2xl font-bold text-green-800 text-xl md:text-2xl shadow-sm hover:bg-green-100";
+                btn.innerText = opt;
+                btn.onclick = () => handleOptionClick(opt, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleOptionClick(selectedName, btn) {
+            if (!canClick) return;
+            const correctName = animals[currentAnimalIndex].name;
+            if (selectedName === correctName) {
+                canClick = false;
+                btn.classList.add('correct', 'animate-pop');
+                document.getElementById('success-check').classList.remove('hidden');
+                somAcerto.currentTime = 0;
+                somAcerto.play().catch(() => {});
+                setTimeout(() => {
+                    if (currentAnimalIndex === animals.length - 1) {
+                        somSucesso.play().catch(() => {});
+                        document.getElementById('final-modal').classList.remove('hidden');
+                    } else {
+                        document.getElementById('next-btn').classList.remove('hidden');
+                    }
+                }, 500);
+            } else {
+                btn.classList.add('wrong');
+                setTimeout(() => btn.classList.remove('wrong'), 500);
+            }
+        }
+
+        document.getElementById('next-btn').onclick = () => {
+            currentAnimalIndex++;
+            initLevel();
+        };
+
+        initLevel();
+    </script>
+</body>
+</html>

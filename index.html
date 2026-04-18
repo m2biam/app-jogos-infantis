@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal Bia Moreira Dev | Qual é o Animal?</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="seguranca.js"></script>
+    <script src="script.js" defer></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .draggable {
+        cursor: grab;
+        touch-action: none;
+      }
+      .drop-zone {
+        transition: all 0.3s ease;
+      }
+      .correct {
+        border-color: #22c55e !important;
+        background-color: #f0fdf4;
+      }
+      .wrong {
+        background-color: #fef2f2 !important;
+        border-color: #ef4444 !important;
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .animate-pop {
+        animation: pop 0.3s ease-out;
+      }
+    </style>
+  </head>
+  <body class="bg-green-50 min-h-screen flex flex-col items-center pb-12">
+    <nav class="w-full bg-green-600 text-white shadow-2xl mb-10">
+      <div
+        class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-6"
+      >
+        <div class="text-2xl font-black tracking-tighter uppercase">
+          Bia Moreira<span class="text-green-200">.Dev</span>
+        </div>
+        <ul
+          class="flex flex-wrap justify-center gap-6 md:gap-10 text-lg md:text-xl font-bold"
+        >
+          <li>
+            <a
+              href="qual-e-o-meu-nome.html"
+              class="opacity-80 hover:opacity-100 transition-all"
+              >Qual é meu nome?</a
+            >
+          </li>
+          <li>
+            <a
+              href="qual-e-a-capital.html"
+              class="opacity-80 hover:opacity-100 transition-all"
+              >Qual é a capital?</a
+            >
+          </li>
+          <li>
+            <a href="index.html" class="border-b-4 border-white pb-1"
+              >Arrastar e soltar</a
+            >
+          </li>
+          <li>
+            <a
+              href="mais-atividades.html"
+              class="opacity-80 hover:opacity-100 transition-all"
+              >Mais atividades</a
+            >
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="w-full max-w-5xl px-4">
+      <header
+        class="w-full bg-green-500 p-6 rounded-2xl shadow-lg mb-8 text-white font-bold text-center text-xl md:text-2xl"
+      >
+        Arraste o nome do animal até a imagem correspondente
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <div
+          id="animals-grid"
+          class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6"
+        ></div>
+
+        <div
+          id="names-container"
+          class="sticky top-10 bg-white p-8 rounded-3xl shadow-xl border-2 border-green-100 flex flex-col gap-4"
+        >
+          <h3
+            class="text-green-800 font-black text-center uppercase tracking-widest text-sm mb-2"
+          >
+            Nomes dos Animais
+          </h3>
+        </div>
+      </div>
+    </main>
+
+    <div
+      id="success-modal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-3xl p-10 max-sm w-full shadow-2xl text-center border-4 border-green-400 transform animate-pop"
+      >
+        <div class="text-7xl mb-4">🐾</div>
+        <h2 class="text-3xl font-bold text-green-600 mb-2">Excelente!</h2>
+        <p class="text-gray-600 font-medium mb-8 text-lg">
+          Você identificou todos os animais corretamente. Bia está orgulhosa!
+        </p>
+        <button
+          onclick="location.reload()"
+          class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-5 rounded-2xl shadow-lg transition-all active:scale-95 text-xl"
+        >
+          Jogar Novamente
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const animals = [
+        { id: "cachorro", name: "Cachorro", img: "cachorro.png" },
+        { id: "gato", name: "Gato", img: "gato.png" },
+        { id: "leao", name: "Leão", img: "leao.png" },
+        { id: "elefante", name: "Elefante", img: "elefante.png" },
+        { id: "macaco", name: "Macaco", img: "macaco.png" },
+        { id: "girafa", name: "Girafa", img: "girafa.png" },
+      ];
+
+      let correctCount = 0;
+
+      const somAcerto = new Audio("acerto.mp3");
+      const somSucesso = new Audio("sucesso.MP3");
+
+      const animalsGrid = document.getElementById("animals-grid");
+      const namesContainer = document.getElementById("names-container");
+
+      function initGame() {
+        animals.forEach((animal) => {
+          const div = document.createElement("div");
+          div.className =
+            "drop-zone bg-white p-6 rounded-3xl border-4 border-dashed border-green-200 flex flex-col items-center gap-4 transition-all";
+          div.dataset.id = animal.id;
+          div.innerHTML = `
+                    <img src="${animal.img}" class="w-48 h-48 object-contain pointer-events-none drop-shadow-md">
+                    <div class="answer-slot w-full py-3 bg-green-50/50 rounded-xl border-2 border-transparent flex items-center justify-center font-bold text-green-800 text-xl italic">Arraste aqui</div>
+                `;
+
+          div.ondragover = (e) => e.preventDefault();
+          div.ondrop = handleDrop;
+          animalsGrid.appendChild(div);
+        });
+
+        const shuffled = [...animals].sort(() => Math.random() - 0.5);
+        shuffled.forEach((animal) => {
+          const btn = document.createElement("div");
+          btn.className =
+            "draggable bg-green-100 text-green-700 p-5 rounded-2xl font-bold shadow-sm border-2 border-green-200 hover:bg-green-200 transition-all text-center text-xl cursor-grab active:cursor-grabbing";
+          btn.draggable = true;
+          btn.innerText = animal.name;
+          btn.dataset.id = animal.id;
+
+          btn.ondragstart = (e) => {
+            e.dataTransfer.setData("id", animal.id);
+            e.dataTransfer.setData("name", animal.name);
+          };
+          namesContainer.appendChild(btn);
+        });
+      }
+
+      function handleDrop(e) {
+        e.preventDefault();
+        const draggedId = e.dataTransfer.getData("id");
+        const draggedName = e.dataTransfer.getData("name");
+        const dropZone = e.currentTarget;
+
+        if (draggedId === dropZone.dataset.id) {
+          correctCount++;
+          dropZone.classList.add("correct", "animate-pop");
+          const slot = dropZone.querySelector(".answer-slot");
+          slot.innerText = draggedName;
+          slot.className =
+            "answer-slot w-full py-3 flex items-center justify-center font-black text-green-600 uppercase tracking-widest text-2xl";
+
+          document.querySelector(
+            `.draggable[data-id="${draggedId}"]`,
+          ).style.display = "none";
+
+          somAcerto.currentTime = 0;
+          somAcerto.play().catch(() => {});
+
+          if (correctCount === animals.length) {
+            somSucesso.play().catch(() => {});
+            document.getElementById("success-modal").classList.remove("hidden");
+          }
+        } else {
+          dropZone.classList.add("wrong");
+          setTimeout(() => dropZone.classList.remove("wrong"), 500);
+        }
+      }
+
+      initGame();
+    </script>
+  </body>
+</html>

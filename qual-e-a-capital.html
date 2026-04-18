@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bia Moreira Dev | Qual é a capital?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="seguranca.js"></script> <script src="script.js" defer></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .draggable { cursor: grab; touch-action: none; }
+        .drop-zone { transition: all 0.3s ease; }
+        .correct { border-color: #22c55e !important; background-color: #f0fdf4 !important; }
+        .wrong { background-color: #fef2f2 !important; border-color: #ef4444 !important; }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop { animation: pop 0.3s ease-out; }
+    </style>
+</head>
+<body class="bg-green-50 min-h-screen flex flex-col items-center pb-12">
+    <!-- Navegação -->
+    <nav class="w-full bg-green-600 text-white shadow-2xl mb-10">
+        <div class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-2xl font-black tracking-tighter uppercase">
+                Bia Moreira<span class="text-green-200">.Dev</span>
+            </div>
+            <ul class="flex flex-wrap justify-center gap-6 md:gap-10 text-lg md:text-xl font-bold">
+                <li><a href="qual-e-o-meu-nome.html" class="opacity-80 hover:opacity-100 transition-all">Qual é meu nome?</a></li>
+                <li><a href="qual-e-a-capital.html" class="border-b-4 border-white pb-1">Qual é a capital?</a></li>
+                <li><a href="index.html" class="opacity-80 hover:opacity-100 transition-all">Arrastar e soltar</a></li>
+                <li><a href="mais-atividades.html" class="opacity-80 hover:opacity-100 transition-all">Mais atividades</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="w-full max-w-4xl px-4">
+        <header class="w-full bg-green-500 p-6 rounded-2xl shadow-lg mb-8 text-white font-bold text-center text-xl md:text-2xl">
+            Arraste as capitais para os países correspondentes
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+            <!-- Coluna de Países (Drop Zones) -->
+            <div id="countries-list" class="space-y-4">
+                <!-- Gerado via JS -->
+            </div>
+
+            <!-- Coluna de Capitais (Draggables) -->
+            <div id="capitals-container" class="bg-white p-8 rounded-3xl shadow-xl border-2 border-green-100 flex flex-col gap-4">
+                <h3 class="text-green-800 font-black text-center uppercase tracking-widest text-sm mb-2">Capitais</h3>
+                <div id="capitals-list" class="flex flex-col gap-3">
+                    <!-- Gerado via JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de Sucesso -->
+    <div id="success-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-10 max-w-sm w-full shadow-2xl text-center border-4 border-green-400 animate-pop">
+            <div class="text-7xl mb-4">🌍</div>
+            <h2 class="text-3xl font-black text-green-600 mb-2">Parabéns!</h2>
+            <p class="text-gray-600 font-medium mb-8 text-lg">Você conhece todas as capitais!</p>
+            <button onclick="location.reload()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-5 rounded-2xl shadow-lg text-xl">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+            { country: "Brasil", capital: "Brasília" },
+            { country: "Portugal", capital: "Lisboa" },
+            { country: "Espanha", capital: "Madrid" },
+            { country: "Argentina", capital: "Buenos Aires" },
+            { country: "Itália", capital: "Roma" }
+        ];
+
+        let correctCount = 0;
+        const somAcerto = new Audio("acerto.mp3");
+        const somSucesso = new Audio("sucesso.MP3");
+
+        function initGame() {
+            const countriesList = document.getElementById('countries-list');
+            const capitalsList = document.getElementById('capitals-list');
+
+            // Criar linhas de países
+            data.forEach(item => {
+                const row = document.createElement('div');
+                row.className = "flex items-center gap-4";
+                row.innerHTML = `
+                    <div class="flex-1 bg-green-600 text-white p-4 rounded-xl font-bold text-xl shadow-md border-b-4 border-green-700">
+                        ${item.country}
+                    </div>
+                    <div class="drop-zone flex-1 h-16 bg-white border-4 border-dashed border-green-200 rounded-xl flex items-center justify-center font-bold text-green-800 text-lg italic" 
+                         data-capital="${item.capital}">
+                        Arraste aqui
+                    </div>
+                `;
+                
+                const dropZone = row.querySelector('.drop-zone');
+                dropZone.ondragover = (e) => e.preventDefault();
+                dropZone.ondrop = handleDrop;
+                
+                countriesList.appendChild(row);
+            });
+
+            // Criar capitais embaralhadas
+            const shuffled = [...data].sort(() => Math.random() - 0.5);
+            shuffled.forEach(item => {
+                const btn = document.createElement('div');
+                btn.className = "draggable bg-green-100 text-green-700 p-4 rounded-xl font-bold shadow-sm border-2 border-green-200 hover:bg-green-200 transition-all text-center text-lg";
+                btn.draggable = true;
+                btn.innerText = item.capital;
+                btn.dataset.capital = item.capital;
+
+                btn.ondragstart = (e) => {
+                    e.dataTransfer.setData("capital", item.capital);
+                };
+                
+                capitalsList.appendChild(btn);
+            });
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const draggedCapital = e.dataTransfer.getData("capital");
+            const dropZone = e.currentTarget;
+
+            if (draggedCapital === dropZone.dataset.capital) {
+                correctCount++;
+                dropZone.innerText = draggedCapital;
+                dropZone.className = "flex-1 h-16 bg-green-50 border-4 border-green-500 rounded-xl flex items-center justify-center font-black text-green-600 text-xl uppercase animate-pop";
+                
+                // Esconder o botão arrastado
+                const draggables = document.querySelectorAll('.draggable');
+                draggables.forEach(d => {
+                    if (d.innerText === draggedCapital) d.style.display = 'none';
+                });
+
+                somAcerto.currentTime = 0;
+                somAcerto.play().catch(() => {});
+
+                if (correctCount === data.length) {
+                    somSucesso.play().catch(() => {});
+                    document.getElementById('success-modal').classList.remove('hidden');
+                }
+            } else {
+                dropZone.classList.add('wrong');
+                setTimeout(() => dropZone.classList.remove('wrong'), 500);
+            }
+        }
+
+        initGame();
+    </script>
+</body>
+</html>

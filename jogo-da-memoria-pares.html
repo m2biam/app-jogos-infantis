@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bia Moreira Dev | Jogo da Memória Pares</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="seguranca.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            touch-action: manipulation;
+        }
+        .game-container {
+            background-color: #f0fdf4;
+            min-height: calc(100vh - 80px);
+        }
+        .card {
+            perspective: 1000px;
+            cursor: pointer;
+            aspect-ratio: 3/4;
+        }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .card-back {
+            background-color: #22c55e;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 900;
+            border: 3px solid #16a34a;
+        }
+        .card-front {
+            background-color: #4ade80;
+            transform: rotateY(180deg);
+            border: 3px solid #22c55e;
+        }
+        .timer-bar {
+            transition: width 1s linear;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop { animation: pop 0.3s ease-out; }
+        
+        @media (max-width: 640px) {
+            .card-back { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body class="bg-green-50 min-h-screen flex flex-col">
+    <nav class="w-full bg-green-600 text-white shadow-2xl z-10">
+        <div class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-xl md:text-2xl font-black tracking-tighter uppercase">
+                Bia Moreira<span class="text-green-200">.Dev</span>
+            </div>
+            <ul class="flex flex-wrap justify-center gap-4 md:gap-10 text-sm md:text-xl font-bold">
+                <li><a href="qual-e-o-meu-nome.html" class="opacity-80 hover:opacity-100 transition-all">Nome?</a></li>
+                <li><a href="qual-e-a-capital.html" class="opacity-80 hover:opacity-100 transition-all">Capital?</a></li>
+                <li><a href="index.html" class="opacity-80 hover:opacity-100 transition-all">Arrastar</a></li>
+                <li><a href="mais-atividades.html" class="opacity-80 hover:opacity-100 transition-all">Mais</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="game-container flex-1 flex flex-col items-center p-4">
+        <div class="w-full max-w-5xl bg-green-500 py-2 px-4 mb-4 border-b-4 border-green-700 rounded-lg">
+            <h2 class="text-white font-black text-xs md:text-lg uppercase tracking-tight text-center">PORTAL DE ATIVIDADES - BIA MOREIRA - DEV</h2>
+        </div>
+
+        <div class="flex items-center gap-3 mb-6">
+             <div class="bg-white rounded-full p-1 border-2 border-green-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 md:h-8 md:w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <h1 class="text-green-900 font-black text-xl md:text-3xl text-center">Encontre os Pares!</h1>
+        </div>
+
+        <div class="w-full max-w-4xl bg-gray-800 h-6 md:h-8 rounded-full overflow-hidden mb-8 relative border-2 border-black">
+            <div id="timer-progress" class="timer-bar h-full bg-green-400 w-full"></div>
+            <span id="timer-text" class="absolute inset-0 flex items-center px-4 text-white font-bold text-xs md:text-base">60</span>
+        </div>
+
+        <div id="game-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 md:gap-4 w-full max-w-5xl mb-12">
+            <!-- Gerado via JS -->
+        </div>
+
+        <a href="mais-atividades.html" class="bg-green-500 hover:bg-green-600 text-white font-black py-3 px-8 md:py-4 md:px-10 rounded-2xl shadow-lg transition-all active:scale-95 text-lg md:text-xl uppercase tracking-widest mb-8 border-b-4 border-green-700">
+            Voltar ao Menu ➔
+        </a>
+    </div>
+
+    <div id="success-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-8 md:p-10 max-w-sm w-full shadow-2xl text-center border-4 border-green-400 animate-pop">
+            <div class="text-6xl md:text-7xl mb-4">🌟</div>
+            <h2 class="text-2xl md:text-3xl font-black text-green-600 mb-2">Incrível!</h2>
+            <p class="text-gray-600 font-medium mb-8 text-base md:text-lg">Você encontrou todos os pares!</p>
+            <button onclick="location.reload()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 md:py-5 rounded-2xl shadow-lg text-lg md:text-xl">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <div id="fail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-8 md:p-10 max-w-sm w-full shadow-2xl text-center border-4 border-red-400 animate-pop">
+            <div class="text-6xl md:text-7xl mb-4">⏰</div>
+            <h2 class="text-2xl md:text-3xl font-black text-red-600 mb-2">O tempo acabou!</h2>
+            <p class="text-gray-600 font-medium mb-8 text-base md:text-lg">Tente ser mais rápido!</p>
+            <button onclick="location.reload()" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-4 md:py-5 rounded-2xl shadow-lg text-lg md:text-xl">Tentar de Novo</button>
+        </div>
+    </div>
+
+    <script>
+        const animals = [
+            { id: 1, img: 'gato.png' },
+            { id: 2, img: 'leao.png' },
+            { id: 3, img: 'jacare.png' },
+            { id: 4, img: 'elefante.png' },
+            { id: 5, img: 'macaco.png' },
+            { id: 6, img: 'cachorro.png' }
+        ];
+
+        const gameData = [...animals, ...animals];
+
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let timeLeft = 60;
+        let timerInterval;
+        let gameStarted = false;
+        let lockBoard = false;
+
+        const somAcerto = new Audio("acerto.mp3");
+        const somSucesso = new Audio("sucesso.MP3");
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function createCard(data, index) {
+            const card = document.createElement('div');
+            card.className = 'card w-full';
+            card.dataset.id = data.id;
+
+            card.innerHTML = `
+                <div class="card-inner w-full h-full">
+                    <div class="card-back">?</div>
+                    <div class="card-front">
+                        <img src="${data.img}" class="w-full h-full object-contain p-2">
+                    </div>
+                </div>
+            `;
+
+            card.onclick = () => flipCard(card);
+            return card;
+        }
+
+        function flipCard(card) {
+            if (lockBoard) return;
+            if (flippedCards.includes(card)) return;
+            if (card.classList.contains('matched')) return;
+
+            if (!gameStarted) startTimer();
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                lockBoard = true;
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            const isMatch = card1.dataset.id === card2.dataset.id;
+
+            if (isMatch) {
+                matchedPairs++;
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                
+                somAcerto.currentTime = 0;
+                somAcerto.play().catch(() => {});
+
+                if (matchedPairs === animals.length) {
+                    clearInterval(timerInterval);
+                    setTimeout(() => {
+                        somSucesso.play().catch(() => {});
+                        document.getElementById('success-modal').classList.remove('hidden');
+                    }, 500);
+                } else {
+                    setTimeout(resetBoard, 500);
+                }
+            } else {
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    resetBoard();
+                }, 1000);
+            }
+        }
+
+        function resetBoard() {
+            flippedCards = [];
+            lockBoard = false;
+        }
+
+        function startTimer() {
+            gameStarted = true;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const progress = (timeLeft / 60) * 100;
+                document.getElementById('timer-progress').style.width = `${progress}%`;
+                document.getElementById('timer-text').innerText = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('fail-modal').classList.remove('hidden');
+                }
+            }, 1000);
+        }
+
+        function initGame() {
+            const grid = document.getElementById('game-grid');
+            const shuffledData = shuffle([...gameData]);
+            shuffledData.forEach((data, index) => {
+                grid.appendChild(createCard(data, index));
+            });
+        }
+
+        initGame();
+    </script>
+</body>
+</html>

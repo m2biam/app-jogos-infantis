@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bia Moreira Dev | Qual é o meu nome?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="seguranca.js"></script> <script src="script.js" defer></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .letter-btn { transition: all 0.2s; }
+        .letter-btn:active { transform: scale(0.9); }
+        .letter-btn.used { opacity: 0.3; pointer-events: none; }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce-slow { animation: bounce 2s infinite; }
+    </style>
+</head>
+<body class="bg-green-50 min-h-screen flex flex-col items-center pb-12">
+    <!-- Navegação -->
+    <nav class="w-full bg-green-600 text-white shadow-2xl mb-10">
+        <div class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-2xl font-black tracking-tighter uppercase">
+                Bia Moreira<span class="text-green-200">.Dev</span>
+            </div>
+            <ul class="flex flex-wrap justify-center gap-6 md:gap-10 text-lg md:text-xl font-bold">
+                <li><a href="qual-e-o-meu-nome.html" class="border-b-4 border-white pb-1">Qual é meu nome?</a></li>
+                <li><a href="qual-e-a-capital.html" class="opacity-80 hover:opacity-100 transition-all">Qual é a capital?</a></li>
+                <li><a href="index.html" class="opacity-80 hover:opacity-100 transition-all">Arrastar e soltar</a></li>
+                <li><a href="mais-atividades.html" class="opacity-80 hover:opacity-100 transition-all">Mais atividades</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="w-full max-w-4xl px-4">
+        <header class="w-full bg-green-500 p-6 rounded-2xl shadow-lg mb-8 text-white font-bold text-center text-xl md:text-2xl">
+            Clique nas letras para completar o meu nome!
+        </header>
+
+        <div class="bg-white rounded-3xl shadow-2xl p-8 border-2 border-green-100 relative overflow-hidden">
+            <!-- Indicador de Progresso -->
+            <div class="absolute top-4 right-6 text-green-600 font-black text-xl" id="level-indicator">1 / 2</div>
+
+            <div class="flex flex-col md:flex-row items-center gap-10">
+                <!-- Área da Imagem (Escondida até o acerto) -->
+                <div class="w-64 h-64 bg-green-100 rounded-2xl flex items-center justify-center border-4 border-dashed border-green-200 relative shrink-0">
+                    <div id="animal-placeholder" class="text-6xl opacity-20">?</div>
+                    <img id="animal-img" src="" class="hidden w-full h-full object-contain p-4 drop-shadow-xl">
+                    <div id="success-check" class="hidden absolute -top-4 -right-4 bg-green-500 text-white rounded-full p-2 shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </div>
+                </div>
+
+                <!-- Área do Jogo -->
+                <div class="flex-1 w-full space-y-8">
+                    <!-- Dica -->
+                    <div class="bg-cyan-400 p-6 rounded-2xl shadow-inner border-b-4 border-cyan-500">
+                        <p id="clue-text" class="text-cyan-900 font-bold text-xl md:text-2xl text-center italic">
+                            "Ninguém tem o pescoço maior que o meu!"
+                        </p>
+                    </div>
+
+                    <!-- Espaços das Letras -->
+                    <div id="answer-slots" class="flex flex-wrap justify-center gap-2 md:gap-3">
+                        <!-- Gerado via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teclado de Letras -->
+            <div class="mt-12 pt-8 border-t-2 border-green-50">
+                <div id="keyboard" class="flex flex-wrap justify-center gap-3">
+                    <!-- Gerado via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Botão Próximo (Escondido) -->
+        <button id="next-btn" class="hidden mt-8 w-full bg-green-500 hover:bg-green-600 text-white font-black py-5 rounded-2xl shadow-lg transition-all active:scale-95 text-2xl uppercase tracking-widest">
+            Próximo Animal ➔
+        </button>
+    </main>
+
+    <!-- Modal de Sucesso Final -->
+    <div id="final-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-10 max-w-sm w-full shadow-2xl text-center border-4 border-green-400">
+            <div class="text-7xl mb-4">🌟</div>
+            <h2 class="text-3xl font-black text-green-600 mb-2">Incrível!</h2>
+            <p class="text-gray-600 font-medium mb-8 text-lg">Você conhece muito bem os animais!</p>
+            <button onclick="location.reload()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-5 rounded-2xl shadow-lg text-xl">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        const levels = [
+            { 
+                clue: "Ninguém tem o pescoço maior que o meu!", 
+                answer: "GIRAFA", 
+                img: "girafa.png" 
+            },
+            { 
+                clue: "Sou o maior mamífero terrestre. Quem sou eu?", 
+                answer: "ELEFANTE", 
+                img: "elefante.png" 
+            }
+        ];
+
+        let currentLevel = 0;
+        let currentGuess = [];
+        const somAcerto = new Audio("acerto.mp3");
+        const somSucesso = new Audio("sucesso.MP3");
+
+        function initLevel() {
+            const level = levels[currentLevel];
+            currentGuess = new Array(level.answer.length).fill("");
+            
+            document.getElementById('level-indicator').innerText = `${currentLevel + 1} / ${levels.length}`;
+            document.getElementById('clue-text').innerText = `"${level.clue}"`;
+            document.getElementById('animal-img').src = level.img;
+            document.getElementById('animal-img').classList.add('hidden');
+            document.getElementById('animal-placeholder').classList.remove('hidden');
+            document.getElementById('success-check').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            // Criar slots
+            const slotsContainer = document.getElementById('answer-slots');
+            slotsContainer.innerHTML = '';
+            level.answer.split('').forEach((_, i) => {
+                const slot = document.createElement('div');
+                slot.className = "w-10 h-12 md:w-12 md:h-14 bg-white border-b-4 border-green-500 flex items-center justify-center text-2xl md:text-3xl font-black text-green-700 shadow-sm";
+                slot.id = `slot-${i}`;
+                slotsContainer.appendChild(slot);
+            });
+
+            // Criar teclado
+            const keyboard = document.getElementById('keyboard');
+            keyboard.innerHTML = '';
+            
+            const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            let letters = level.answer.split('');
+            while(letters.length < 18) {
+                const randomChar = alphabet[Math.floor(Math.random() * alphabet.length)];
+                if(!letters.includes(randomChar)) letters.push(randomChar);
+            }
+            letters.sort(() => Math.random() - 0.5);
+
+            letters.forEach(char => {
+                const btn = document.createElement('button');
+                btn.className = "letter-btn w-12 h-12 md:w-14 md:h-14 bg-cyan-100 border-2 border-cyan-300 rounded-xl text-xl md:text-2xl font-black text-cyan-700 hover:bg-cyan-200 shadow-sm";
+                btn.innerText = char;
+                btn.onclick = () => handleLetterClick(char, btn);
+                keyboard.appendChild(btn);
+            });
+        }
+
+        function handleLetterClick(char, btn) {
+            const level = levels[currentLevel];
+            const nextEmptyIndex = currentGuess.indexOf("");
+            
+            if (nextEmptyIndex !== -1) {
+                if (char === level.answer[nextEmptyIndex]) {
+                    currentGuess[nextEmptyIndex] = char;
+                    document.getElementById(`slot-${nextEmptyIndex}`).innerText = char;
+                    btn.classList.add('used');
+                    somAcerto.currentTime = 0;
+                    somAcerto.play().catch(() => {});
+
+                    if (!currentGuess.includes("")) {
+                        handleWin();
+                    }
+                } else {
+                    btn.classList.add('bg-red-100', 'border-red-300', 'text-red-400');
+                    setTimeout(() => btn.classList.remove('bg-red-100', 'border-red-300', 'text-red-400'), 500);
+                }
+            }
+        }
+
+        function handleWin() {
+            document.getElementById('animal-img').classList.remove('hidden');
+            document.getElementById('animal-placeholder').classList.add('hidden');
+            document.getElementById('success-check').classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+            
+            somSucesso.currentTime = 0;
+            somSucesso.play().catch(() => {});
+
+            if (currentLevel === levels.length - 1) {
+                document.getElementById('next-btn').innerText = "Finalizar Atividade";
+            }
+        }
+
+        document.getElementById('next-btn').onclick = () => {
+            if (currentLevel < levels.length - 1) {
+                currentLevel++;
+                initLevel();
+            } else {
+                document.getElementById('final-modal').classList.remove('hidden');
+            }
+        };
+
+        initLevel();
+    </script>
+</body>
+</html>

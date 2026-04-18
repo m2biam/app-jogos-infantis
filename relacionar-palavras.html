@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bia Moreira Dev | Relacionar Palavras</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="seguranca.js"></script>
+    <script src="script.js" defer></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .game-container {
+        background-color: #f0fdf4;
+        min-height: calc(100vh - 80px);
+      }
+      .item-box {
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+      .item-box:hover {
+        transform: scale(1.02);
+      }
+      .item-box.selected {
+        border-color: #16a34a;
+        background-color: #dcfce7;
+        box-shadow: 0 0 15px rgba(22, 163, 74, 0.3);
+      }
+      .item-box.matched {
+        background-color: #22c55e;
+        color: white;
+        border-color: #16a34a;
+        cursor: default;
+        transform: none;
+      }
+      .line-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 5;
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .animate-pop {
+        animation: pop 0.3s ease-out;
+      }
+    </style>
+  </head>
+  <body class="bg-green-50 min-h-screen flex flex-col items-center">
+    <nav class="w-full bg-green-600 text-white shadow-2xl z-10">
+      <div
+        class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-6"
+      >
+        <div class="text-2xl font-black tracking-tighter uppercase">
+          Bia Moreira<span class="text-green-200">.Dev</span>
+        </div>
+        <ul
+          class="flex flex-wrap justify-center gap-6 md:gap-10 text-lg md:text-xl font-bold"
+        >
+          <li>
+            <a
+              href="qual-e-o-meu-nome.html"
+              class="opacity-80 hover:opacity-100 transition-all"
+              >Qual é meu nome?</a
+            >
+          </li>
+          <li>
+            <a
+              href="qual-e-a-capital.html"
+              class="opacity-80 hover:opacity-100 transition-all"
+              >Qual é a capital?</a
+            >
+          </li>
+          <li>
+            <a
+              href="index.html"
+              class="opacity-80 hover:opacity-100 transition-all"
+              >Arrastar e soltar</a
+            >
+          </li>
+          <li>
+            <a
+              href="mais-atividades.html"
+              class="opacity-80 hover:opacity-100 transition-all"
+              >Mais atividades</a
+            >
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div
+      class="game-container flex-1 flex flex-col items-center p-4 relative w-full"
+    >
+      <canvas id="line-canvas" class="line-canvas"></canvas>
+
+      <div
+        class="w-full max-w-5xl bg-green-500 py-2 px-4 mb-4 border-b-4 border-green-700 rounded-lg z-10"
+      >
+        <h2 class="text-white font-black text-lg uppercase tracking-tight">
+          PORTAL DE ATIVIDADES - BIA MOREIRA - DEV
+        </h2>
+      </div>
+
+      <header
+        class="w-full max-w-4xl bg-white p-6 rounded-2xl shadow-lg mb-8 text-green-800 font-bold text-center text-xl md:text-2xl border-2 border-green-100 z-10"
+      >
+        Relacione o país ao continente a que pertence
+      </header>
+
+      <div class="grid grid-cols-2 gap-12 md:gap-32 w-full max-w-4xl z-10">
+        <!-- Coluna de Países -->
+        <div id="countries-col" class="flex flex-col gap-4">
+          <!-- Gerado via JS -->
+        </div>
+
+        <!-- Coluna de Continentes -->
+        <div id="continents-col" class="flex flex-col gap-4">
+          <!-- Gerado via JS -->
+        </div>
+      </div>
+
+      <div class="mt-12 z-10 mb-8">
+        <a
+          href="mais-atividades.html"
+          class="bg-green-500 hover:bg-green-600 text-white font-black py-4 px-10 rounded-2xl shadow-lg transition-all active:scale-95 text-xl uppercase tracking-widest border-b-4 border-green-700"
+        >
+          Voltar ao Menu ➔
+        </a>
+      </div>
+
+      <footer class="mt-auto mb-8 text-green-600 font-bold opacity-50 z-10">
+        Bia Moreira Dev &copy; 2026
+      </footer>
+    </div>
+
+    <!-- Modal de Sucesso -->
+    <div
+      id="success-modal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-3xl p-10 max-w-sm w-full shadow-2xl text-center border-4 border-green-400 animate-pop"
+      >
+        <div class="text-7xl mb-4">🌍</div>
+        <h2 class="text-3xl font-black text-green-600 mb-2">Excelente!</h2>
+        <p class="text-gray-600 font-medium mb-8 text-lg">
+          Você conhece muito bem o nosso world!
+        </p>
+        <button
+          onclick="location.reload()"
+          class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-5 rounded-2xl shadow-lg text-xl"
+        >
+          Jogar Novamente
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const data = [
+        { country: "Brasil", continent: "América do Sul" },
+        { country: "Espanha", continent: "Europa" },
+        { country: "Canadá", continent: "América do Norte" },
+        { country: "China", continent: "Ásia" },
+        { country: "México", continent: "América Central" },
+        { country: "Austrália", continent: "Oceania" },
+      ];
+
+      let selectedCountry = null;
+      let matchedCount = 0;
+      const connections = [];
+
+      const somAcerto = new Audio("acerto.mp3");
+      const somSucesso = new Audio("sucesso.MP3");
+
+      function initGame() {
+        const countriesCol = document.getElementById("countries-col");
+        const continentsCol = document.getElementById("continents-col");
+
+        data.forEach((item) => {
+          const div = document.createElement("div");
+          div.className =
+            "item-box bg-white border-4 border-green-200 p-4 rounded-xl font-bold text-center text-lg shadow-sm";
+          div.innerText = item.country;
+          div.dataset.country = item.country;
+          div.onclick = () => selectCountry(div);
+          countriesCol.appendChild(div);
+        });
+
+        const shuffledContinents = [...data].sort(() => Math.random() - 0.5);
+        shuffledContinents.forEach((item) => {
+          const div = document.createElement("div");
+          div.className =
+            "item-box bg-white border-4 border-green-200 p-4 rounded-xl font-bold text-center text-lg shadow-sm";
+          div.innerText = item.continent;
+          div.dataset.continent = item.continent;
+          div.onclick = () => selectContinent(div);
+          continentsCol.appendChild(div);
+        });
+
+        window.addEventListener("resize", drawLines);
+      }
+
+      function selectCountry(el) {
+        if (el.classList.contains("matched")) return;
+        document
+          .querySelectorAll("#countries-col .item-box")
+          .forEach((b) => b.classList.remove("selected"));
+        el.classList.add("selected");
+        selectedCountry = el;
+      }
+
+      function selectContinent(el) {
+        if (!selectedCountry || el.classList.contains("matched")) return;
+
+        const countryName = selectedCountry.dataset.country;
+        const continentName = el.dataset.continent;
+        const correctMatch = data.find(
+          (d) => d.country === countryName,
+        ).continent;
+
+        if (continentName === correctMatch) {
+          selectedCountry.classList.remove("selected");
+          selectedCountry.classList.add("matched", "animate-pop");
+          el.classList.add("matched", "animate-pop");
+          connections.push({ from: selectedCountry, to: el });
+          drawLines();
+          matchedCount++;
+          somAcerto.currentTime = 0;
+          somAcerto.play().catch(() => {});
+          selectedCountry = null;
+          if (matchedCount === data.length) {
+            setTimeout(() => {
+              somSucesso.play().catch(() => {});
+              document
+                .getElementById("success-modal")
+                .classList.remove("hidden");
+            }, 500);
+          }
+        } else {
+          el.classList.add("bg-red-100", "border-red-400");
+          setTimeout(
+            () => el.classList.remove("bg-red-100", "border-red-400"),
+            500,
+          );
+        }
+      }
+
+      function drawLines() {
+        const canvas = document.getElementById("line-canvas");
+        const ctx = canvas.getContext("2d");
+        const container = canvas.parentElement;
+        canvas.width = container.clientWidth;
+        canvas.height = container.clientHeight;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = "#16a34a";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        connections.forEach((conn) => {
+          const fromRect = conn.from.getBoundingClientRect();
+          const toRect = conn.to.getBoundingClientRect();
+          const containerRect = container.getBoundingClientRect();
+          const startX = fromRect.right - containerRect.left;
+          const startY = fromRect.top + fromRect.height / 2 - containerRect.top;
+          const endX = toRect.left - containerRect.left;
+          const endY = toRect.top + toRect.height / 2 - containerRect.top;
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+        });
+      }
+
+      initGame();
+    </script>
+  </body>
+</html>

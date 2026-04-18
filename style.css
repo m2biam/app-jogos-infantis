@@ -1,0 +1,281 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body, html {
+    height: 100%;
+    overflow: hidden;
+    background-color: #FF8C00;
+}
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    position: relative;
+}
+
+/* Header */
+.main-header {
+    background-color: #00FF00;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    border-bottom: 4px solid #00CC00;
+    z-index: 10;
+}
+
+.header-icon-container {
+    background-color: white;
+    padding: 4px;
+    border-radius: 8px;
+    border: 2px solid black;
+    margin-right: 15px;
+}
+
+.header-icon-bg {
+    background-color: #1a472a;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.main-header h1 {
+    font-size: 24px;
+    font-weight: bold;
+    color: black;
+}
+
+/* Layout */
+.content-wrapper {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.game-area {
+    flex: 1;
+    background-color: #FF8C00;
+    padding: 30px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.sidebar-strip {
+    width: 60px;
+    background-color: #00FF00;
+    border-left: 4px solid #00CC00;
+}
+
+.instruction {
+    font-size: 22px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 40px;
+    color: black;
+}
+
+/* Grid de Animais */
+.animals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 1000px;
+    margin-bottom: 50px;
+}
+
+.animal-card {
+    background-color: white;
+    padding: 10px;
+    border: 2px solid #ccc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.animal-card.completed {
+    transform: scale(1.05);
+    border-color: #00FF00;
+    box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+}
+
+.animal-image-box {
+    background-color: #4ade80;
+    width: 100%;
+    aspect-ratio: 3/4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    margin-bottom: 10px;
+}
+
+.drop-zone {
+    width: 100%;
+    height: 50px;
+    border: 2px solid #999;
+    background-color: rgba(245, 222, 179, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 18px;
+    transition: all 0.3s;
+}
+
+.drop-zone.occupied {
+    background-color: #FFE4B5;
+    border-color: #666;
+    animation: pop 0.3s ease-out;
+}
+
+@keyframes pop {
+    0% { transform: scale(0.8); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.drop-hint {
+    font-size: 10px;
+    color: #888;
+    text-transform: uppercase;
+    margin-top: 5px;
+}
+
+/* Área de Nomes */
+.names-container {
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    padding: 30px;
+    width: 100%;
+    max-width: 800px;
+    min-height: 140px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+}
+
+.draggable-name {
+    background-color: #FFE4B5;
+    padding: 12px 30px;
+    border: 2px solid #444;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: grab;
+    user-select: none;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+.draggable-name:active {
+    cursor: grabbing;
+}
+
+.draggable-name.dragging {
+    opacity: 0.5;
+    transform: scale(1.1);
+}
+
+/* Overlay de Sucesso */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+}
+
+.overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.overlay.hidden {
+    display: none;
+}
+
+.overlay-content {
+    background-color: white;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 90%;
+    width: 400px;
+    transform: translateY(20px);
+    transition: transform 0.5s;
+}
+
+.overlay.visible .overlay-content {
+    transform: translateY(0);
+}
+
+.trophy-icon {
+    font-size: 80px;
+    margin-bottom: 20px;
+}
+
+.overlay-content h2 {
+    font-size: 32px;
+    margin-bottom: 10px;
+    color: #FF8C00;
+}
+
+.overlay-content p {
+    font-size: 18px;
+    margin-bottom: 30px;
+    color: #666;
+}
+
+.restart-button {
+    background-color: #00FF00;
+    color: black;
+    border: none;
+    padding: 15px 30px;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    border-bottom: 4px solid #00CC00;
+    transition: transform 0.1s;
+}
+
+.restart-button:active {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+}
+
+@media (max-width: 600px) {
+    .animals-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .main-header h1 {
+        font-size: 18px;
+    }
+    .instruction {
+        font-size: 18px;
+    }
+}
